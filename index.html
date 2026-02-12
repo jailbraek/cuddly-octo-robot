@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NYC Subway Mapper</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="auth-screen" class="overlay">
+      <div class="card auth-card">
+        <h1>NYC Subway Mapper</h1>
+        <p>Log in to save personal station notes and photos.</p>
+        <form id="login-form">
+          <label>
+            Username
+            <input id="username" name="username" required minlength="3" />
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" required minlength="4" />
+          </label>
+          <div class="auth-buttons">
+            <button type="submit" data-action="login">Log in</button>
+            <button type="button" id="register-btn" class="secondary">Create account</button>
+          </div>
+          <p id="auth-message" class="message"></p>
+        </form>
+      </div>
+    </div>
+
+    <header>
+      <div>
+        <h2>NYC Full Track Map</h2>
+        <p id="welcome">Welcome</p>
+      </div>
+      <button id="logout" class="secondary">Log out</button>
+    </header>
+
+    <main>
+      <section class="map-section card">
+        <div class="map-controls">
+          <button id="zoom-in" title="Zoom in">+</button>
+          <button id="zoom-out" title="Zoom out">−</button>
+          <button id="reset-view" class="secondary">Reset View</button>
+          <button id="toggle-add-dot" class="secondary">Add Dot: Off</button>
+          <button id="clear-dots" class="secondary">Clear All Dots</button>
+        </div>
+
+        <p class="hint">
+          Click anywhere on the map to manually add dots (when Add Dot mode is on).
+        </p>
+
+        <div id="map-frame">
+          <div id="map-canvas">
+            <object
+              id="trackmap-bg"
+              data="https://www.vanshnookenraggen.com/_index/docs/NYC_full_trackmap.pdf"
+              type="application/pdf"
+              aria-label="NYC full track map"
+            ></object>
+            <svg id="subway-map" viewBox="0 0 1400 1000" role="img" aria-label="NYC subway stations"></svg>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card details">
+        <h3 id="station-title">Select a dot</h3>
+        <p id="station-subtitle">Turn on Add Dot mode and click anywhere on the map.</p>
+        <p id="station-count" class="small"></p>
+
+        <form id="rename-form" class="stack hidden">
+          <label>
+            Dot name
+            <input id="dot-name" maxlength="120" placeholder="e.g. 34 St / Herald Sq entrance" />
+          </label>
+          <button type="submit">Save name</button>
+        </form>
+
+        <button id="delete-dot" class="danger hidden">Delete selected dot</button>
+
+        <form id="note-form" class="stack hidden">
+          <label>
+            Add a note
+            <textarea id="note-text" rows="4" maxlength="500" placeholder="Elevator outage, crowded platform, fastest transfer path..."></textarea>
+          </label>
+          <button type="submit">Save note</button>
+        </form>
+
+        <form id="photo-form" class="stack hidden">
+          <label>
+            Add photos
+            <input id="photo-input" type="file" accept="image/*" multiple />
+          </label>
+        </form>
+
+        <div class="panel">
+          <h4>Notes</h4>
+          <ul id="note-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h4>Photos</h4>
+          <div id="photo-grid" class="photo-grid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <template id="note-template">
+      <li>
+        <p class="note-content"></p>
+        <small class="note-meta"></small>
+        <button class="danger">Delete</button>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
