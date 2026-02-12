@@ -7,28 +7,6 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="auth-screen" class="overlay">
-      <div class="card auth-card">
-        <h1>NYC Subway Mapper</h1>
-        <p>Log in to save personal station notes and photos.</p>
-        <form id="login-form">
-          <label>
-            Username
-            <input id="username" name="username" required minlength="3" />
-          </label>
-          <label>
-            Password
-            <input id="password" name="password" type="password" required minlength="4" />
-          </label>
-          <div class="auth-buttons">
-            <button type="submit" data-action="login">Log in</button>
-            <button type="button" id="register-btn" class="secondary">Create account</button>
-          </div>
-          <p id="auth-message" class="message"></p>
-        </form>
-      </div>
-    </div>
-
     <header>
       <div>
         <h2>NYC Full Track Map</h2>
@@ -47,9 +25,7 @@
           <button id="clear-dots" class="secondary">Clear All Dots</button>
         </div>
 
-        <p class="hint">
-          Click anywhere on the map to manually add dots (when Add Dot mode is on).
-        </p>
+        <p class="hint">Click anywhere on the map to manually add dots (when Add Dot mode is on).</p>
 
         <div id="map-frame">
           <div id="map-canvas">

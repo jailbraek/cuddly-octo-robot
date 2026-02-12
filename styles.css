@@ -100,8 +100,8 @@ button.active-toggle {
 #map-frame {
   overflow: hidden;
   border-top: 1px solid #edf1ff;
-  height: 100%;
-  min-height: 560px;
+  height: calc(100vh - 190px);
+  min-height: 620px;
   cursor: grab;
   background: #f8f9ff;
 }
@@ -292,6 +292,18 @@ textarea {
   }
 
   #map-frame {
+    height: calc(100vh - 220px);
     min-height: 480px;
   }
+}
+
+
+.login-body {
+  min-height: 100vh;
+  background: #eef2fb;
+}
+
+.standalone-login {
+  position: static;
+  min-height: 100vh;
 }

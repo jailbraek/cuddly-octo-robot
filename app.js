@@ -11,7 +11,7 @@ const STORAGE_KEYS = {
 const state = {
   activeUser: null,
   activeStation: null,
-  zoom: 0.8,
+  zoom: 1,
   panX: 0,
   panY: 0,
   addDotMode: false,
@@ -19,12 +19,6 @@ const state = {
 };
 
 const ui = {
-  authScreen: document.getElementById("auth-screen"),
-  authMessage: document.getElementById("auth-message"),
-  loginForm: document.getElementById("login-form"),
-  registerBtn: document.getElementById("register-btn"),
-  username: document.getElementById("username"),
-  password: document.getElementById("password"),
   welcome: document.getElementById("welcome"),
   logout: document.getElementById("logout"),
   map: document.getElementById("subway-map"),
@@ -62,30 +56,29 @@ function writeJson(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-function findUser(username) {
-  return readJson(STORAGE_KEYS.users, []).find((user) => user.username === username);
-}
-
-function registerUser(username, password) {
-  const users = readJson(STORAGE_KEYS.users, []);
-  if (users.some((u) => u.username === username)) {
-    return { ok: false, message: "That username already exists." };
+function clearLegacyDotsIfNeeded() {
+  if (localStorage.getItem(STORAGE_KEYS.legacyManualDots)) {
+    localStorage.removeItem(STORAGE_KEYS.legacyManualDots);
   }
-
-  users.push({ username, password });
-  writeJson(STORAGE_KEYS.users, users);
-  return { ok: true, message: "Account created. You can now log in." };
 }
 
-function loginUser(username, password) {
-  const user = findUser(username);
-  if (!user || user.password !== password) {
+function requireSession() {
+  const sessionUser = localStorage.getItem(STORAGE_KEYS.session);
+  const users = readJson(STORAGE_KEYS.users, []);
+  const valid = users.some((u) => u.username === sessionUser);
+  if (!sessionUser || !valid) {
+    window.location.href = "login.html";
     return false;
   }
 
-  state.activeUser = username;
-  localStorage.setItem(STORAGE_KEYS.session, username);
+  state.activeUser = sessionUser;
+  ui.welcome.textContent = `Welcome, ${sessionUser}`;
   return true;
+}
+
+function logoutUser() {
+  localStorage.removeItem(STORAGE_KEYS.session);
+  window.location.href = "login.html";
 }
 
 function resetSelectionUi() {
@@ -101,13 +94,6 @@ function resetSelectionUi() {
   ui.dotName.value = "";
 }
 
-function logoutUser() {
-  state.activeUser = null;
-  localStorage.removeItem(STORAGE_KEYS.session);
-  ui.authScreen.classList.remove("hidden");
-  resetSelectionUi();
-}
-
 function currentStationState() {
   const allData = readJson(STORAGE_KEYS.stationData, {});
   const userData = allData[state.activeUser] ?? {};
@@ -119,12 +105,6 @@ function setStationState(stationId, stationState) {
   allData[state.activeUser] = allData[state.activeUser] ?? {};
   allData[state.activeUser][stationId] = stationState;
   writeJson(STORAGE_KEYS.stationData, allData);
-}
-
-function clearLegacyDotsIfNeeded() {
-  if (localStorage.getItem(STORAGE_KEYS.legacyManualDots)) {
-    localStorage.removeItem(STORAGE_KEYS.legacyManualDots);
-  }
 }
 
 function saveDots() {
@@ -256,44 +236,6 @@ function addDotAtClientPosition(clientX, clientY) {
   selectDot(id);
 }
 
-function handleAuth() {
-  ui.loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const username = ui.username.value.trim();
-    const password = ui.password.value;
-
-    if (loginUser(username, password)) {
-      startSession(username);
-      return;
-    }
-
-    ui.authMessage.textContent = "Invalid username or password.";
-  });
-
-  ui.registerBtn.addEventListener("click", () => {
-    const username = ui.username.value.trim();
-    const password = ui.password.value;
-
-    if (!username || !password) {
-      ui.authMessage.textContent = "Enter username and password first.";
-      return;
-    }
-
-    const result = registerUser(username, password);
-    ui.authMessage.textContent = result.message;
-  });
-
-  ui.logout.addEventListener("click", logoutUser);
-}
-
-function startSession(username) {
-  state.activeUser = username;
-  ui.authScreen.classList.add("hidden");
-  ui.welcome.textContent = `Welcome, ${username}`;
-  ui.authMessage.textContent = "";
-  ui.password.value = "";
-}
-
 function setupDotTools() {
   ui.toggleAddDot.addEventListener("click", () => {
     state.addDotMode = !state.addDotMode;
@@ -397,6 +339,15 @@ function setCanvasTransform() {
   ui.mapCanvas.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
 }
 
+function fitMapToViewport() {
+  const frameRect = ui.mapFrame.getBoundingClientRect();
+  const fitZoom = Math.min(frameRect.width / MAP_SIZE.width, frameRect.height / MAP_SIZE.height);
+  state.zoom = Math.max(0.35, Math.min(1.2, fitZoom));
+  state.panX = (frameRect.width - MAP_SIZE.width * state.zoom) / 2;
+  state.panY = (frameRect.height - MAP_SIZE.height * state.zoom) / 2;
+  setCanvasTransform();
+}
+
 function setupPanAndZoom() {
   let dragging = false;
   let lastX = 0;
@@ -413,10 +364,7 @@ function setupPanAndZoom() {
   });
 
   ui.resetView.addEventListener("click", () => {
-    state.zoom = 0.8;
-    state.panX = 0;
-    state.panY = 0;
-    setCanvasTransform();
+    fitMapToViewport();
   });
 
   ui.mapFrame.addEventListener("mousedown", (event) => {
@@ -442,22 +390,23 @@ function setupPanAndZoom() {
     lastY = event.clientY;
     setCanvasTransform();
   });
+
+  window.addEventListener("resize", fitMapToViewport);
 }
 
 function initialize() {
-  handleAuth();
+  if (!requireSession()) {
+    return;
+  }
+
+  ui.logout.addEventListener("click", logoutUser);
   setupDotTools();
   setupNotesAndPhotos();
   setupPanAndZoom();
   clearLegacyDotsIfNeeded();
   loadDots();
   drawDots();
-  setCanvasTransform();
-
-  const sessionUser = localStorage.getItem(STORAGE_KEYS.session);
-  if (sessionUser && findUser(sessionUser)) {
-    startSession(sessionUser);
-  }
+  fitMapToViewport();
 }
 
 initialize();

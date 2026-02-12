@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NYC Subway Mapper Login</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="login-body">
+    <div class="overlay standalone-login">
+      <div class="card auth-card">
+        <h1>NYC Subway Mapper</h1>
+        <p>Log in to access the map and save your own notes/photos.</p>
+        <form id="login-form">
+          <label>
+            Username
+            <input id="username" name="username" required minlength="3" />
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" required minlength="4" />
+          </label>
+          <div class="auth-buttons">
+            <button type="submit">Log in</button>
+            <button type="button" id="register-btn" class="secondary">Create account</button>
+          </div>
+          <p id="auth-message" class="message"></p>
+        </form>
+      </div>
+    </div>
+    <script src="login.js"></script>
+  </body>
+</html>
